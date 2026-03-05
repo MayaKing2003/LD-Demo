@@ -1,15 +1,32 @@
 /* General container */
 .app-container {
-  max-width: 1280px;
+  max-width: 800px;
   margin: 0 auto;
   padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  padding-top: 1rem; /* adjust based on header height */
+}
+
+/* Header */
+header {
+  position: static; /* default */
+  background-color: #61dafb;
+  color: #fff;
+  padding: 0.25rem 0;
+  font-size: 1.25rem;
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* Search box */
 .search-box {
-  margin-top: 1rem;
-  margin-bottom: 2rem;
+  margin: 2rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .search-box input {
@@ -17,7 +34,6 @@
   border-radius: 6px;
   border: 1px solid #ccc;
   width: 200px;
-  margin-right: 0.5rem;
 }
 
 .search-box button {
@@ -34,23 +50,38 @@
   background-color: #21a1f1;
 }
 
-/* Weather cards container */
-.weather-container {
+/* Main body */
+main {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 2rem;
-  margin-top: 2rem;
+  width: 100%;
 }
 
-/* Individual card */
+/* Section 1: Weather cards */
+.weather-section {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* Section 2: Placeholder */
+.placeholder-section {
+  background-color: #f7f7f7;
+  border-radius: 8px;
+  padding: 1rem;
+  color: #555;
+  font-style: italic;
+}
+
+/* Individual weather card */
 .card {
   background-color: #f0f4f8;
   border-radius: 12px;
   padding: 2rem;
   min-width: 200px;
   max-width: 250px;
-  text-align: center;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease;
 }
@@ -59,7 +90,6 @@
   transform: translateY(-4px);
 }
 
-/* Temperature and condition styling */
 .temp {
   font-size: 2rem;
   font-weight: bold;
@@ -70,19 +100,4 @@
   font-style: italic;
   color: #555;
   margin-bottom: 1rem;
-}
-
-/* Refresh button */
-button {
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  border: none;
-  background-color: #61dafb;
-  color: #fff;
-  cursor: pointer;
-  font-weight: bold;
-}
-
-button:hover {
-  background-color: #21a1f1;
 }

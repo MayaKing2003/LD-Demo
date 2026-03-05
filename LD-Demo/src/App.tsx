@@ -45,7 +45,10 @@ function App() {
 
   return (
     <div className="app-container">
-      <h1>My Weather App</h1>
+      {/* Header */}
+      <header>
+        <h1>My Weather App</h1>
+      </header>
       {/* Search box */}
       <div className="search-box">
         <input
@@ -56,11 +59,26 @@ function App() {
         />
         <button onClick={handleSearch}>Add City</button>
       </div>
-      <div className="weather-container">
-        {/* Placeholder cards */}
-        <WeatherCard city="San Francisco" temp="22°C" condition="Sunny" />
-        <WeatherCard city="New York" temp="18°C" condition="Cloudy" />
-      </div>
+
+      {/* Main body */}
+      <main>
+        {/* Basic View */}
+        <section className="weather-section">
+          {cards.map((card, index) => (
+            <WeatherCard
+              key={index}
+              city={card.city}
+              temp={card.temp}
+              condition={card.condition}
+            />
+          ))}
+        </section>
+
+        {/* Detailed view */}
+        <section className="placeholder-section">
+          <p>place holder text </p>
+        </section>
+      </main>
     </div>
   );
 }
