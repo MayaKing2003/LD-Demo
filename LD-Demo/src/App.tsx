@@ -1,35 +1,56 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// import { useState } from 'react'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { LDProvider } from "launchdarkly-react-client-sdk";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function WeatherCard({
+  city,
+  temp,
+  condition,
+}: {
+  city: string;
+  temp: string;
+  condition: string;
+}) {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <div className="card">
+      <h2>{city}</h2>
+      <p className="temp">{temp}</p>
+      <p className="condition">{condition}</p>
+      <button>Refresh</button>
+    </div>
+  );
 }
 
-export default App
+function App() {
+  return (
+    <div className="app-container">
+      <h1>My Weather App</h1>
+      <div className="weather-container">
+        {/* Placeholder cards */}
+        <WeatherCard city="San Francisco" temp="22°C" condition="Sunny" />
+        <WeatherCard city="New York" temp="18°C" condition="Cloudy" />
+      </div>
+    </div>
+  );
+}
+
+// A "context" is a data object representing users, devices, organizations, and other entities.
+const context = {
+  kind: "user",
+  key: "EXAMPLE_CONTEXT_KEY",
+  email: "biz@face.dev",
+};
+
+// The clientSideID is your SDK key.
+// This value is automatically retrieved from LaunchDarkly.
+createRoot(document.getElementById("root") as HTMLElement).render(
+  <StrictMode>
+    <LDProvider clientSideID="69a8cccec00e600a78491594" context={context}>
+      <App />
+    </LDProvider>
+  </StrictMode>,
+);
+
+export default App;
