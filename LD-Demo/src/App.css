@@ -6,6 +6,34 @@
   text-align: center;
 }
 
+/* Search box */
+.search-box {
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+}
+
+.search-box input {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  width: 200px;
+  margin-right: 0.5rem;
+}
+
+.search-box button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  background-color: #61dafb;
+  color: #fff;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.search-box button:hover {
+  background-color: #21a1f1;
+}
+
 /* Weather cards container */
 .weather-container {
   display: flex;

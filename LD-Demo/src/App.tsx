@@ -1,4 +1,4 @@
-// import { useState } from 'react'
+import { useState } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LDProvider } from "launchdarkly-react-client-sdk";
@@ -24,9 +24,38 @@ function WeatherCard({
 }
 
 function App() {
+  // State for search input
+  const [search, setSearch] = useState("");
+  // Placeholder for dynamic weather data
+  const [cards, setCards] = useState([
+    { city: "San Francisco", temp: "22°C", condition: "Sunny" },
+    { city: "New York", temp: "18°C", condition: "Cloudy" },
+  ]);
+
+  // Handler for search (placeholder, not fetching yet)
+  const handleSearch = () => {
+    if (search.trim() === "") return;
+    // Add a new card with placeholder values
+    setCards([
+      ...cards,
+      { city: search, temp: "--°C", condition: "Loading..." },
+    ]);
+    setSearch("");
+  };
+
   return (
     <div className="app-container">
       <h1>My Weather App</h1>
+      {/* Search box */}
+      <div className="search-box">
+        <input
+          type="text"
+          placeholder="Enter city"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <button onClick={handleSearch}>Add City</button>
+      </div>
       <div className="weather-container">
         {/* Placeholder cards */}
         <WeatherCard city="San Francisco" temp="22°C" condition="Sunny" />
