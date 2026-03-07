@@ -1,9 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LDProvider } from "launchdarkly-react-client-sdk";
+import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
 import "./App.css";
 
+// Type for API response
+interface WeatherData {
+  name: string;
+  main: { temp: number };
+  weather: { description: string }[];
+}
+
+// Weather card component
 function WeatherCard({
   city,
   temp,
@@ -18,28 +27,80 @@ function WeatherCard({
       <h2>{city}</h2>
       <p className="temp">{temp}</p>
       <p className="condition">{condition}</p>
-      <button>Refresh</button>
     </div>
+  );
+}
+
+function TempGraph({ temps }: { temps: number[] }) {
+  const data = temps.map((t, i) => ({
+    hour: `${i * 3}h`,
+    temp: t,
+  }));
+
+  return (
+    <LineChart width={300} height={200} data={data}>
+      <XAxis dataKey="hour" />
+      <YAxis />
+      <Tooltip />
+      <Line type="monotone" dataKey="temp" stroke="#8884d8" />
+    </LineChart>
   );
 }
 
 function App() {
   // State for search input
   const [search, setSearch] = useState("");
-  // Placeholder for dynamic weather data
-  const [cards, setCards] = useState([
-    { city: "San Francisco", temp: "22°C", condition: "Sunny" },
-    { city: "New York", temp: "18°C", condition: "Cloudy" },
-  ]);
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [forecast, setForecast] = useState<number[]>([]);
+  const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
-  // Handler for search (placeholder, not fetching yet)
+  // Fetch weather by city
+  const fetchWeather = async (city: string) => {
+    try {
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=imperial`,
+      );
+      const data = await response.json();
+      if (response.ok) {
+        setWeather(data);
+        fetchForecast(city);
+      } else {
+        setWeather(null);
+        console.error("City not found:", data.message);
+      }
+    } catch (err) {
+      console.error("Network error:", err);
+      setWeather(null);
+    }
+  };
+
+  const fetchForecast = async (city: string) => {
+    try {
+      const response = await fetch(
+        `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`,
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // next ~12 hours ≈ first 5 forecasts (3hr intervals)
+        const temps = data.list.slice(0, 5).map((item: any) => item.main.temp);
+        setForecast(temps);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Load default city on mount
+  useEffect(() => {
+    fetchWeather("San Francisco");
+  }, []);
+
+  // Handle search input
   const handleSearch = () => {
     if (search.trim() === "") return;
-    // Add a new card with placeholder values
-    setCards([
-      ...cards,
-      { city: search, temp: "--°C", condition: "Loading..." },
-    ]);
+    fetchWeather(search);
     setSearch("");
   };
 
@@ -62,14 +123,18 @@ function App() {
       <main>
         {/* Basic View */}
         <section className="weather-section">
-          {cards.map((card, index) => (
-            <WeatherCard
-              key={index}
-              city={card.city}
-              temp={card.temp}
-              condition={card.condition}
-            />
-          ))}
+          {weather ? (
+            <>
+              <WeatherCard
+                city={weather.name}
+                temp={`${weather.main.temp}°F`}
+                condition={weather.weather[0].description}
+              />
+              <TempGraph temps={forecast} />
+            </>
+          ) : (
+            <p>Loading weather...</p>
+          )}
         </section>
 
         {/* Detailed view */}
