@@ -46,9 +46,7 @@ function App() {
   return (
     <div className="app-container">
       {/* Header */}
-      <header>
-        <h1>My Weather App</h1>
-      </header>
+      <header>My Weather App</header>
       {/* Search box */}
       <div className="search-box">
         <input

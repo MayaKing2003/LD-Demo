@@ -1,24 +1,22 @@
+body {
+  margin: 0;
+}
+
 /* General container */
 .app-container {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding-top: 1rem; /* adjust based on header height */
+  justify-content: flex-start;
 }
 
 /* Header */
 header {
-  position: static; /* default */
-  background-color: #61dafb;
+  background-color: #194c5a;
   color: #fff;
-  padding: 0.25rem 0;
-  font-size: 1.25rem;
+  padding: 0.25rem;
+  font-size: 1rem;
   text-align: center;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
 /* Search box */
