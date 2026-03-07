@@ -30,19 +30,13 @@ function WeatherCard({
     </div>
   );
 }
-
-function TempGraph({ temps }: { temps: number[] }) {
-  const data = temps.map((t, i) => ({
-    hour: `${i * 3}h`,
-    temp: t,
-  }));
-
+function TempGraph({ data }: { data: { time: string; temp: number }[] }) {
   return (
-    <LineChart width={300} height={200} data={data}>
-      <XAxis dataKey="hour" />
-      <YAxis />
+    <LineChart width={350} height={200} data={data}>
+      <XAxis dataKey="time" />
+      <YAxis label={{ value: "°F", angle: -90, position: "insideLeft" }} />
       <Tooltip />
-      <Line type="monotone" dataKey="temp" stroke="#8884d8" />
+      <Line type="monotone" dataKey="temp" />
     </LineChart>
   );
 }
@@ -51,7 +45,9 @@ function App() {
   // State for search input
   const [search, setSearch] = useState("");
   const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [forecast, setForecast] = useState<number[]>([]);
+  const [forecast, setForecast] = useState<{ time: string; temp: number }[]>(
+    [],
+  );
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
   // Fetch weather by city
@@ -77,14 +73,26 @@ function App() {
   const fetchForecast = async (city: string) => {
     try {
       const response = await fetch(
-        `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric`,
+        `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=imperial`,
       );
 
       const data = await response.json();
 
       if (response.ok) {
-        // next ~12 hours ≈ first 5 forecasts (3hr intervals)
-        const temps = data.list.slice(0, 5).map((item: any) => item.main.temp);
+        const temps = data.list.slice(0, 5).map((item: any) => {
+          const date = new Date(item.dt_txt);
+
+          const time = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            hour12: true,
+          });
+
+          return {
+            time,
+            temp: Math.round(item.main.temp),
+          };
+        });
+
         setForecast(temps);
       }
     } catch (err) {
@@ -116,7 +124,7 @@ function App() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <button onClick={handleSearch}>Add City</button>
+        <button onClick={handleSearch}>Search</button>
       </div>
 
       {/* Main body */}
@@ -130,7 +138,7 @@ function App() {
                 temp={`${weather.main.temp}°F`}
                 condition={weather.weather[0].description}
               />
-              <TempGraph temps={forecast} />
+              <TempGraph data={forecast} />
             </>
           ) : (
             <p>Loading weather...</p>
