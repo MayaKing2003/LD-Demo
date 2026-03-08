@@ -3,13 +3,17 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { LDProvider } from "launchdarkly-react-client-sdk";
 import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
+import { useFlags } from "launchdarkly-react-client-sdk";
 import "./App.css";
 
 // Type for API response
 interface WeatherData {
   name: string;
   main: { temp: number };
-  weather: { description: string }[];
+  weather: {
+    description: string;
+    icon: string;
+  }[];
 }
 
 // Weather card component
@@ -17,19 +21,53 @@ function WeatherCard({
   city,
   temp,
   condition,
+  icon,
 }: {
   city: string;
   temp: string;
   condition: string;
+  icon: string;
 }) {
   return (
     <div className="card">
       <h2>{city}</h2>
+      <img
+        src={`https://openweathermap.org/img/wn/${icon}@2x.png`}
+        alt={condition}
+      />
       <p className="temp">{temp}</p>
       <p className="condition">{condition}</p>
     </div>
   );
 }
+
+function MiniWeatherCard({
+  day,
+  high,
+  low,
+  icon,
+}: {
+  day: string;
+  high: number;
+  low: number;
+  icon: string;
+}) {
+  return (
+    <div className="mini-card">
+      <p className="day">{day}</p>
+
+      <img
+        src={`https://openweathermap.org/img/wn/${icon}.png`}
+        alt="forecast"
+      />
+
+      <p>
+        {high}° / {low}°
+      </p>
+    </div>
+  );
+}
+
 function TempGraph({ data }: { data: { time: string; temp: number }[] }) {
   return (
     <LineChart width={350} height={200} data={data}>
@@ -48,6 +86,10 @@ function App() {
   const [forecast, setForecast] = useState<{ time: string; temp: number }[]>(
     [],
   );
+  const [dailyForecast, setDailyForecast] = useState<
+    { day: string; high: number; low: number; icon: string }[]
+  >([]);
+  const { "dark-mode": darkMode } = useFlags();
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
   // Fetch weather by city
@@ -94,6 +136,36 @@ function App() {
         });
 
         setForecast(temps);
+
+        const days: Record<string, { temps: number[]; icon: string }> = {};
+
+        data.list.forEach((item: any) => {
+          const date = new Date(item.dt_txt);
+
+          const day = date.toLocaleDateString("en-US", {
+            weekday: "short",
+          });
+
+          if (!days[day]) {
+            days[day] = {
+              temps: [],
+              icon: item.weather[0].icon,
+            };
+          }
+
+          days[day].temps.push(item.main.temp);
+        });
+
+        const daily = Object.entries(days)
+          .slice(0, 5)
+          .map(([day, info]) => ({
+            day,
+            high: Math.round(Math.max(...info.temps)),
+            low: Math.round(Math.min(...info.temps)),
+            icon: info.icon,
+          }));
+
+        setDailyForecast(daily);
       }
     } catch (err) {
       console.error(err);
@@ -113,7 +185,7 @@ function App() {
   };
 
   return (
-    <div className="app-container">
+    <div className={`app-container ${darkMode ? "dark" : "light"}`}>
       {/* Header */}
       <header>My Weather App</header>
       {/* Search box */}
@@ -135,6 +207,7 @@ function App() {
             <>
               <WeatherCard
                 city={weather.name}
+                icon={weather.weather[0].icon}
                 temp={`${weather.main.temp}°F`}
                 condition={weather.weather[0].description}
               />
@@ -147,7 +220,15 @@ function App() {
 
         {/* Detailed view */}
         <section className="placeholder-section">
-          <p>place holder text </p>
+          {dailyForecast.map((day) => (
+            <MiniWeatherCard
+              key={day.day}
+              day={day.day}
+              high={day.high}
+              low={day.low}
+              icon={day.icon}
+            />
+          ))}
         </section>
       </main>
     </div>
@@ -159,6 +240,7 @@ const context = {
   kind: "user",
   key: "EXAMPLE_CONTEXT_KEY",
   email: "biz@face.dev",
+  region: "beta",
 };
 
 // The clientSideID is your SDK key.
