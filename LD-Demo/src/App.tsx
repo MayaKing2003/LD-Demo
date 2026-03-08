@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { LDProvider } from "launchdarkly-react-client-sdk";
 import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
 import { useFlags } from "launchdarkly-react-client-sdk";
+import { FaSun, FaMoon } from "react-icons/fa";
 import "./App.css";
 
 // Type for API response
@@ -89,7 +90,8 @@ function App() {
   const [dailyForecast, setDailyForecast] = useState<
     { day: string; high: number; low: number; icon: string }[]
   >([]);
-  const { "dark-mode": darkMode } = useFlags();
+  const { "dark-mode": darkModeUI } = useFlags();
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
   // Fetch weather by city
@@ -185,7 +187,7 @@ function App() {
   };
 
   return (
-    <div className={`app-container ${darkMode ? "dark" : "light"}`}>
+    <div className={`app-container ${isDarkMode ? "dark-mode" : ""}`}>
       {/* Header */}
       <header>My Weather App</header>
       {/* Search box */}
@@ -231,6 +233,15 @@ function App() {
           ))}
         </section>
       </main>
+
+      {/* {darkModeUI && (*/}
+      <button
+        className="dark-toggle"
+        onClick={() => setIsDarkMode(!isDarkMode)}
+      >
+        {isDarkMode ? <FaSun color="#fff" /> : <FaMoon color="#000" />}
+      </button>
+      {/*)}*/}
     </div>
   );
 }
