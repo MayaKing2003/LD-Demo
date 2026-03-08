@@ -59,10 +59,73 @@ function TempGraph({ data }: { data: { time: string; temp: number }[] }) {
 
 // Demo users
 const demoUsers = {
-  sanFrancisco: {
+  beta1: {
     kind: "user",
-    key: "user_sf",
-    email: "sf@test.com",
+    key: "beta_user_1",
+    email: "beta1@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta2: {
+    kind: "user",
+    key: "beta_user_2",
+    email: "beta2@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta3: {
+    kind: "user",
+    key: "beta_user_3",
+    email: "beta3@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta4: {
+    kind: "user",
+    key: "beta_user_4",
+    email: "beta4@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta5: {
+    kind: "user",
+    key: "beta_user_5",
+    email: "beta5@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta6: {
+    kind: "user",
+    key: "beta_user_6",
+    email: "beta6@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta7: {
+    kind: "user",
+    key: "beta_user_7",
+    email: "beta7@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta8: {
+    kind: "user",
+    key: "beta_user_8",
+    email: "beta8@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta9: {
+    kind: "user",
+    key: "beta_user_9",
+    email: "beta9@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  beta10: {
+    kind: "user",
+    key: "beta_user_10",
+    email: "beta10@test.com",
     region: "beta",
     location: "San Francisco",
   },
@@ -98,35 +161,39 @@ const App = () => {
     [],
   );
   const [dailyForecast, setDailyForecast] = useState<any[]>([]);
-  const [isReady, setIsReady] = useState(false);
+  //const [isReady, setIsReady] = useState(false);
   const [selectedUserKey, setSelectedUserKey] =
     useState<keyof typeof demoUsers>("newYork");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [currentUser, setCurrentUser] = useState(context);
 
-  const ldClient = useLDClient();
+  //const ldClient = useLDClient();
   const flags = useFlags();
   const darkModeFlag = flags?.darkMode ?? false;
+  const detailedForecastFlag = flags?.detailedForecast ?? false;
 
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
-  // Wait for LD client initialization
-  useEffect(() => {
-    if (!ldClient) return;
+  // // Wait for LD client initialization
+  // useEffect(() => {
+  //   if (!ldClient) return;
 
-    const init = async () => {
-      try {
-        await ldClient.waitForInitialization();
-        console.log("LD initialized, all flags:", ldClient.allFlags());
-        setIsReady(true);
-      } catch (err) {
-        console.error("LD failed to init:", err);
-        setIsReady(true);
-      }
-    };
+  //   const init = async () => {
+  //     try {
+  //       await ldClient.waitForInitialization();
+  //       console.log("LD initialized, all flags:", ldClient.allFlags());
+  //       setIsReady(true);
+  //     } catch (err) {
+  //       console.error("LD failed to init:", err);
+  //       setIsReady(true);
+  //     }
+  //   };
 
-    init();
-  }, [ldClient]);
+  //   init();
+  // }, [ldClient]);
+
+  const ldClient = useLDClient();
+  const isReady = !!ldClient;
 
   useEffect(() => {
     setIsDarkMode(darkModeFlag);
@@ -228,7 +295,7 @@ const App = () => {
         >
           {Object.keys(demoUsers).map((key) => (
             <option key={key} value={key}>
-              {demoUsers[key as keyof typeof demoUsers].region}
+              {key}
             </option>
           ))}
         </select>
@@ -263,11 +330,13 @@ const App = () => {
           )}
         </section>
 
-        <section className="placeholder-section">
-          {dailyForecast.map((day) => (
-            <MiniWeatherCard key={day.day} {...day} />
-          ))}
-        </section>
+        {detailedForecastFlag && (
+          <section className="placeholder-section">
+            {dailyForecast.map((day) => (
+              <MiniWeatherCard key={day.day} {...day} />
+            ))}
+          </section>
+        )}
       </main>
 
       {/* Dark mode button only for targeted users */}
