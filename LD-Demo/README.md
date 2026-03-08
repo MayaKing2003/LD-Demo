@@ -1,73 +1,210 @@
-# React + TypeScript + Vite
+# Weather Dashboard with LaunchDarkly Feature Flags
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Overview
 
-Currently, two official plugins are available:
+This project is a **React-based weather dashboard** that demonstrates how feature flags and experiments can be used to safely release new functionality. The application retrieves weather data from the **OpenWeather API** and displays current conditions and forecast data. Feature rollout and experimentation are managed using **LaunchDarkly**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+# Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Current Weather Dashboard
 
-## Expanding the ESLint configuration
+Users can search for a city and view:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Current temperature
+- Weather condition and icon
+- Hourly temperature forecast chart
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Weather data is retrieved from the **OpenWeather API** and displayed in **Fahrenheit**.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Feature Flag: Dark Mode
+
+### Flag Key
+
+```
+darkMode
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Behavior
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+When enabled:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- A floating **dark mode toggle button** appears
+- Users can switch between light and dark themes
+- UI updates dynamically using React state
+
+When disabled:
+
+- The toggle button is hidden
+- The interface remains in light mode
+
+### Implementation
+
+The flag is read using the LaunchDarkly React SDK:
+
+```javascript
+const flags = useFlags();
+const darkModeFlag = flags?.darkMode ?? false;
 ```
+
+The toggle button is conditionally rendered based on the flag value and user interactions are tracked using LaunchDarkly events.
+
+---
+
+# Experiment: Detailed Forecast
+
+A new feature called **Detailed Forecast** is tested using LaunchDarkly experimentation.
+
+### Experiment Flag
+
+```
+detailed-forecast
+```
+
+### Control Experience
+
+Users see:
+
+- Current weather card
+- Hourly temperature forecast chart
+
+### Treatment Experience
+
+Users additionally see:
+
+- A **5-day forecast panel**
+- Daily high/low temperatures
+- Weather icons for each day
+
+The 5-day forecast is rendered only when the experiment flag is enabled:
+
+```javascript
+{
+  detailedForecastFlag && (
+    <section className="placeholder-section">...</section>
+  );
+}
+```
+
+This allows the new feature to be tested with real users before a full rollout.
+
+---
+
+# User Targeting and Demo Users
+
+The app includes several **demo users** to demonstrate LaunchDarkly targeting and experiments.
+
+Each user has attributes such as:
+
+- user key
+- email
+- region
+- location
+
+Example:
+
+```javascript
+{
+  key: "beta_user_1",
+  region: "beta",
+  location: "San Francisco"
+}
+```
+
+Users can be switched via the dropdown menu in the application.
+
+Regions used in the demo:
+
+- beta
+- us-east
+- eu
+- asia
+
+The **beta region** is used for experimentation and early feature rollouts.
+
+---
+
+# Experiment Configuration in LaunchDarkly
+
+The `detailed-forecast` experiment targets beta users.
+
+Example targeting rule:
+
+```
+region == "beta"
+```
+
+Traffic split example:
+
+```
+50% control (flag = false)
+50% treatment (flag = true)
+```
+
+This enables comparison of user behavior between the two experiences.
+
+---
+
+# Technology Stack
+
+- React
+- TypeScript
+- LaunchDarkly React SDK
+- Recharts (data visualization)
+- OpenWeather API
+- React Icons
+
+---
+
+# Running the Application
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+The app will run locally and connect to LaunchDarkly using the configured client-side ID.
+
+---
+
+# Demonstration Flow
+
+A typical demo includes:
+
+1. Switching users via the dropdown
+2. Demonstrating region-based targeting
+3. Showing the Dark Mode feature flag
+4. Comparing control vs treatment users in the Detailed Forecast experiment
+
+This demonstrates:
+
+- Feature flags
+- Progressive rollout
+- Experimentation
+- User segmentation
+
+---
+
+# Graceful Fallback
+
+If LaunchDarkly is unavailable, the application continues to function normally. Feature flags default to disabled, allowing the core weather dashboard to operate without experimental features.
+
+---
+
+# Possible Future Enhancements
+
+- Engagement metrics for experiment analysis
+- Improved chart interactivity
+- Mobile responsive layout
+- Persistent user preferences
+- Additional weather visualizations

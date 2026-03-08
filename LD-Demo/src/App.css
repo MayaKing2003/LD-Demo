@@ -5,10 +5,20 @@
   flex-direction: column;
   justify-content: flex-start;
   min-height: 100vh;
+  max-width: 960px;
+  margin: 40px auto;
+  padding: 28px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
 
   /* LIGHT MODE BACKGROUND */
   background-color: #f5f7fa;
   color: #222;
+}
+.app-container.dark-mode {
+  background: #1f2937;
+  color: white;
 }
 
 /* Header */

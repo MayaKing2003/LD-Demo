@@ -257,7 +257,7 @@ const App = () => {
     if (ldClient) await ldClient.identify(newUser);
   };
 
-  if (!isReady) return <p>Loading flags...</p>;
+  //if (!isReady) return <p>Loading flags...</p>;
 
   return (
     <div className={`app-container ${isDarkMode ? "dark-mode" : ""}`}>
