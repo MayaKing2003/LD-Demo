@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { LDProvider } from "launchdarkly-react-client-sdk";
+import {
+  LDProvider,
+  useFlags,
+  useLDClient,
+} from "launchdarkly-react-client-sdk";
 import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
-import { useFlags } from "launchdarkly-react-client-sdk";
 import { FaSun, FaMoon } from "react-icons/fa";
 import "./App.css";
 
@@ -11,10 +14,7 @@ import "./App.css";
 interface WeatherData {
   name: string;
   main: { temp: number };
-  weather: {
-    description: string;
-    icon: string;
-  }[];
+  weather: { description: string; icon: string }[];
 }
 
 // Weather card component
@@ -56,12 +56,10 @@ function MiniWeatherCard({
   return (
     <div className="mini-card">
       <p className="day">{day}</p>
-
       <img
         src={`https://openweathermap.org/img/wn/${icon}.png`}
         alt="forecast"
       />
-
       <p>
         {high}° / {low}°
       </p>
@@ -81,7 +79,6 @@ function TempGraph({ data }: { data: { time: string; temp: number }[] }) {
 }
 
 function App() {
-  // State for search input
   const [search, setSearch] = useState("");
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [forecast, setForecast] = useState<{ time: string; temp: number }[]>(
@@ -90,18 +87,48 @@ function App() {
   const [dailyForecast, setDailyForecast] = useState<
     { day: string; high: number; low: number; icon: string }[]
   >([]);
-  const { "dark-mode": darkModeUI } = useFlags();
+  const [isReady, setIsReady] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+
+  const ldClient = useLDClient();
+  const flags = useFlags();
+
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
 
-  // Fetch weather by city
+  // Wait for LD client initialization and set dark mode flag
+  useEffect(() => {
+    if (!ldClient) return;
+
+    const init = async () => {
+      try {
+        await ldClient.waitForInitialization();
+        console.log("LD initialized. All flags:", ldClient.allFlags());
+
+        // Update dark mode based on flag
+        const dark = flags["dark-mode"] ?? false;
+        console.log("Dark Mode flag after init:", dark);
+        setIsDarkMode(dark);
+
+        setIsReady(true);
+      } catch (err) {
+        console.error("LD client failed to initialize:", err);
+        setIsReady(true);
+      }
+    };
+
+    init();
+  }, [ldClient, flags]);
+
+  // Fetch weather
   const fetchWeather = async (city: string) => {
+    console.log("Fetching weather for:", city);
     try {
-      const response = await fetch(
+      const res = await fetch(
         `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=imperial`,
       );
-      const data = await response.json();
-      if (response.ok) {
+      const data = await res.json();
+      console.log("Weather API response:", data);
+      if (res.ok) {
         setWeather(data);
         fetchForecast(city);
       } else {
@@ -116,81 +143,67 @@ function App() {
 
   const fetchForecast = async (city: string) => {
     try {
-      const response = await fetch(
+      const res = await fetch(
         `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=imperial`,
       );
+      const data = await res.json();
+      console.log("Forecast API response:", data);
+      if (!res.ok) return;
 
-      const data = await response.json();
-
-      if (response.ok) {
-        const temps = data.list.slice(0, 5).map((item: any) => {
-          const date = new Date(item.dt_txt);
-
-          const time = date.toLocaleTimeString("en-US", {
+      const temps = data.list.slice(0, 5).map((item: any) => {
+        const date = new Date(item.dt_txt);
+        return {
+          time: date.toLocaleTimeString("en-US", {
             hour: "numeric",
             hour12: true,
-          });
+          }),
+          temp: Math.round(item.main.temp),
+        };
+      });
+      setForecast(temps);
 
-          return {
-            time,
-            temp: Math.round(item.main.temp),
-          };
+      const days: Record<string, { temps: number[]; icon: string }> = {};
+      data.list.forEach((item: any) => {
+        const day = new Date(item.dt_txt).toLocaleDateString("en-US", {
+          weekday: "short",
         });
+        if (!days[day]) days[day] = { temps: [], icon: item.weather[0].icon };
+        days[day].temps.push(item.main.temp);
+      });
 
-        setForecast(temps);
+      const daily = Object.entries(days)
+        .slice(0, 5)
+        .map(([day, info]) => ({
+          day,
+          high: Math.round(Math.max(...info.temps)),
+          low: Math.round(Math.min(...info.temps)),
+          icon: info.icon,
+        }));
 
-        const days: Record<string, { temps: number[]; icon: string }> = {};
-
-        data.list.forEach((item: any) => {
-          const date = new Date(item.dt_txt);
-
-          const day = date.toLocaleDateString("en-US", {
-            weekday: "short",
-          });
-
-          if (!days[day]) {
-            days[day] = {
-              temps: [],
-              icon: item.weather[0].icon,
-            };
-          }
-
-          days[day].temps.push(item.main.temp);
-        });
-
-        const daily = Object.entries(days)
-          .slice(0, 5)
-          .map(([day, info]) => ({
-            day,
-            high: Math.round(Math.max(...info.temps)),
-            low: Math.round(Math.min(...info.temps)),
-            icon: info.icon,
-          }));
-
-        setDailyForecast(daily);
-      }
+      setDailyForecast(daily);
+      console.log("Processed daily forecast:", daily);
     } catch (err) {
       console.error(err);
     }
   };
 
-  // Load default city on mount
+  // Load default city
   useEffect(() => {
     fetchWeather("San Francisco");
   }, []);
 
-  // Handle search input
   const handleSearch = () => {
-    if (search.trim() === "") return;
+    if (!search.trim()) return;
     fetchWeather(search);
     setSearch("");
   };
 
+  if (!isReady) return <p>Loading flags...</p>;
+
   return (
     <div className={`app-container ${isDarkMode ? "dark-mode" : ""}`}>
-      {/* Header */}
-      <header>My Weather App</header>
-      {/* Search box */}
+      <header>My Weather App (Region: {context.location})</header>
+
       <div className="search-box">
         <input
           type="text"
@@ -201,9 +214,7 @@ function App() {
         <button onClick={handleSearch}>Search</button>
       </div>
 
-      {/* Main body */}
       <main>
-        {/* Basic View */}
         <section className="weather-section">
           {weather ? (
             <>
@@ -220,7 +231,6 @@ function App() {
           )}
         </section>
 
-        {/* Detailed view */}
         <section className="placeholder-section">
           {dailyForecast.map((day) => (
             <MiniWeatherCard
@@ -234,28 +244,58 @@ function App() {
         </section>
       </main>
 
-      {/* {darkModeUI && (*/}
+      {/* Dark mode toggle button */}
       <button
         className="dark-toggle"
-        onClick={() => setIsDarkMode(!isDarkMode)}
+        onClick={() => {
+          setIsDarkMode(!isDarkMode);
+          if (ldClient)
+            ldClient.track("dark-mode-toggle", {
+              mode: !isDarkMode ? "dark" : "light",
+            });
+        }}
       >
-        {isDarkMode ? <FaSun color="#fff" /> : <FaMoon color="#000" />}
+        {isDarkMode ? <FaSun color="#000000ff" /> : <FaMoon color="#000" />}
       </button>
-      {/*)}*/}
     </div>
   );
 }
 
-// A "context" is a data object representing users, devices, organizations, and other entities.
-const context = {
-  kind: "user",
-  key: "EXAMPLE_CONTEXT_KEY",
-  email: "biz@face.dev",
-  region: "beta",
+// Demo users
+const demoUsers = {
+  sanFrancisco: {
+    kind: "user",
+    key: "user_sf",
+    email: "sf@test.com",
+    region: "beta",
+    location: "San Francisco",
+  },
+  newYork: {
+    kind: "user",
+    key: "user_ny",
+    email: "ny@test.com",
+    region: "us-east",
+    location: "New York",
+  },
+  london: {
+    kind: "user",
+    key: "user_london",
+    email: "london@test.com",
+    region: "eu",
+    location: "London",
+  },
+  tokyo: {
+    kind: "user",
+    key: "user_tokyo",
+    email: "tokyo@test.com",
+    region: "asia",
+    location: "Tokyo",
+  },
 };
 
-// The clientSideID is your SDK key.
-// This value is automatically retrieved from LaunchDarkly.
+const context = demoUsers.newYork;
+
+// Render App
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <LDProvider clientSideID="69a8cccec00e600a78491594" context={context}>
