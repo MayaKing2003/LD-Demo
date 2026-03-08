@@ -1,11 +1,5 @@
 import { useState, useEffect } from "react";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import {
-  LDProvider,
-  useFlags,
-  useLDClient,
-} from "launchdarkly-react-client-sdk";
+import { useFlags, useLDClient } from "launchdarkly-react-client-sdk";
 import { LineChart, Line, XAxis, YAxis, Tooltip } from "recharts";
 import { FaSun, FaMoon } from "react-icons/fa";
 import "./App.css";
@@ -161,36 +155,16 @@ const App = () => {
     [],
   );
   const [dailyForecast, setDailyForecast] = useState<any[]>([]);
-  //const [isReady, setIsReady] = useState(false);
   const [selectedUserKey, setSelectedUserKey] =
     useState<keyof typeof demoUsers>("newYork");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [currentUser, setCurrentUser] = useState(context);
 
-  //const ldClient = useLDClient();
   const flags = useFlags();
   const darkModeFlag = flags?.darkMode ?? false;
   const detailedForecastFlag = flags?.detailedForecast ?? false;
 
   const API_KEY = "c5c0e449804220456eb942fb683356b7";
-
-  // // Wait for LD client initialization
-  // useEffect(() => {
-  //   if (!ldClient) return;
-
-  //   const init = async () => {
-  //     try {
-  //       await ldClient.waitForInitialization();
-  //       console.log("LD initialized, all flags:", ldClient.allFlags());
-  //       setIsReady(true);
-  //     } catch (err) {
-  //       console.error("LD failed to init:", err);
-  //       setIsReady(true);
-  //     }
-  //   };
-
-  //   init();
-  // }, [ldClient]);
 
   const ldClient = useLDClient();
   const isReady = !!ldClient;
@@ -361,12 +335,12 @@ const App = () => {
 
 // Render App
 
-createRoot(document.getElementById("root") as HTMLElement).render(
-  <StrictMode>
-    <LDProvider clientSideID="69a8cccec00e600a78491594" context={context}>
-      <App />
-    </LDProvider>
-  </StrictMode>,
-);
+// createRoot(document.getElementById("root") as HTMLElement).render(
+//   <StrictMode>
+//     <LDProvider clientSideID="69a8cccec00e600a78491594" context={context}>
+//       <App />
+//     </LDProvider>
+//   </StrictMode>,
+// );
 
 export default App;
