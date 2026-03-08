@@ -66,6 +66,11 @@ main {
   gap: 2rem;
 }
 
+.graph {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Section 2: Placeholder */
 .placeholder-section {
   display: flex;
